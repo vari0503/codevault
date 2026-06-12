@@ -1,0 +1,15 @@
+export const LANG_COLORS = {
+  javascript: "#F0B90B",
+  python: "#3572A5",
+  java: "#E76F00",
+  c: "#555599",
+  cpp: "#F34B7D",
+  typescript: "#3178C6",
+  html: "#E34C26",
+  css: "#563D7C",
+  sql: "#E38C00",
+  bash: "#89E051",
+  go: "#00ADD8",
+  rust: "#DEA584",
+  other: "#888780",
+};
