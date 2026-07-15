@@ -1,18 +1,40 @@
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import Sidebar from "./components/Sidebar";
 import Editor from "./components/Editor";
 import AddSnippetModal from "./components/AddSnippetModal";
 import { defaultSnippets } from "./data/defaultSnippets";
 import "./App.css";
 
-let nextId = 100;
-
 export default function App() {
-  const [snippets, setSnippets] = useState(defaultSnippets);
-  const [activeId, setActiveId] = useState(defaultSnippets[0]?.id ?? null);
+  const [snippets, setSnippets] = useState(() => {
+    const saved = localStorage.getItem("codevault_snippets");
+    if (saved) {
+      try {
+        return JSON.parse(saved);
+      } catch (e) {
+        console.error("Failed to parse saved snippets:", e);
+      }
+    }
+    return defaultSnippets;
+  });
+
+  const [activeId, setActiveId] = useState(() => {
+    const saved = localStorage.getItem("codevault_snippets");
+    try {
+      const parsed = saved ? JSON.parse(saved) : defaultSnippets;
+      return parsed[0]?.id ?? null;
+    } catch {
+      return defaultSnippets[0]?.id ?? null;
+    }
+  });
+
   const [searchQuery, setSearchQuery] = useState("");
   const [filterTag, setFilterTag] = useState(null);
   const [showModal, setShowModal] = useState(false);
+
+  useEffect(() => {
+    localStorage.setItem("codevault_snippets", JSON.stringify(snippets));
+  }, [snippets]);
 
   const filtered = useMemo(() => {
     const q = searchQuery.toLowerCase();
@@ -49,7 +71,8 @@ export default function App() {
   }
 
   function addSnippet(data) {
-    const snippet = { id: ++nextId, ...data };
+    const maxId = snippets.length ? Math.max(...snippets.map((s) => s.id)) : 0;
+    const snippet = { id: maxId + 1, ...data };
     setSnippets((prev) => [snippet, ...prev]);
     setActiveId(snippet.id);
     setShowModal(false);

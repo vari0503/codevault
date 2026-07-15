@@ -50,8 +50,8 @@ export default function Editor({ snippet, onChange, onDelete }) {
     try {
       const result = await explainSnippet(snippet);
       setAiText(result);
-    } catch {
-      setAiText("Failed to connect to Claude API. Check your API key.");
+    } catch (err) {
+      setAiText(`Failed to connect to Groq API. Check your API key. Error: ${err.message}`);
     }
     setAiLoading(false);
   };
@@ -129,14 +129,14 @@ export default function Editor({ snippet, onChange, onDelete }) {
       {aiOpen && (
         <div className="ai-panel">
           <div className="ai-panel-header" onClick={() => setAiOpen(false)}>
-            <span>✦ AI Explanation <span className="ai-badge">Claude</span></span>
+            <span>✦ AI Explanation <span className="ai-badge">Groq</span></span>
             <span style={{ fontSize: 12, opacity: 0.5 }}>click to close</span>
           </div>
           <div className="ai-panel-body">
             {aiLoading ? (
-              <span className="ai-loading">Claude is reading your code...</span>
+              <span className="ai-loading">AI is reading your code...</span>
             ) : (
-              <p>{aiText}</p>
+              <p style={{ whiteSpace: "pre-line" }}>{aiText}</p>
             )}
             {!aiLoading && (
               <button className="ai-regen-btn" onClick={handleExplain}>↻ Regenerate</button>

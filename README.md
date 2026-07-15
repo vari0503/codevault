@@ -1,6 +1,6 @@
 # ⟨/⟩ CodeVault — Personal Code Snippet Manager
 
-> A clean, fast snippet manager for developers — with AI-powered explanations via Claude.
+> A clean, fast snippet manager for developers — with AI-powered explanations via Groq.
 
 ![CodeVault Screenshot](https://placehold.co/900x500/534AB7/ffffff?text=CodeVault+Preview)
 
@@ -9,7 +9,7 @@
 - **Save & organize snippets** — store code in 12+ languages with tags
 - **Instant search** — filter by title, code content, language, or tags
 - **Tag system** — categorize snippets (dsa, utility, hooks, interview, etc.)
-- **AI explanation** — press "✦ Explain" to get a plain-English breakdown via Claude
+- **AI explanation** — press "✦ Explain" to get a plain-English breakdown via Groq (Llama 3.1)
 - **Dark mode** — respects your OS preference automatically
 - **Fully offline** — snippets live in React state (no backend needed)
 - **Responsive** — works on mobile too
@@ -21,7 +21,7 @@
 | Framework | React 18 + Vite |
 | Language | JavaScript (JSX) |
 | Styling | Pure CSS (no UI library) |
-| AI | Anthropic Claude API (`claude-sonnet-4-6`) |
+| AI | Groq API (`llama-3.1-8b-instant`) |
 | State | React `useState` + `useMemo` |
 
 ## 📦 Getting Started
@@ -39,16 +39,16 @@ cd codevault
 npm install
 ```
 
-### 3. Add your Claude API key
+### 3. Add your Groq API key
 
 ```bash
 cp .env.example .env
 ```
 
-Open `.env` and paste your key from [console.anthropic.com](https://console.anthropic.com):
+Open `.env` and paste your key from [console.groq.com](https://console.groq.com):
 
 ```env
-VITE_ANTHROPIC_API_KEY=sk-ant-...
+VITE_GROQ_API_KEY=gsk_...
 ```
 
 ### 4. Run locally
@@ -86,21 +86,24 @@ codevault/
 
 ## 🧠 How the AI Works
 
-When you click **✦ Explain** on any snippet, it calls the Anthropic Messages API:
+When you click **✦ Explain** on any snippet, it calls the Groq Chat Completions API:
 
 ```js
-const response = await fetch("https://api.anthropic.com/v1/messages", {
+const response = await fetch("https://api.groq.com/openai/v1/chat/completions", {
   method: "POST",
-  headers: { "x-api-key": import.meta.env.VITE_ANTHROPIC_API_KEY, ... },
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": `Bearer ${import.meta.env.VITE_GROQ_API_KEY}`
+  },
   body: JSON.stringify({
-    model: "claude-sonnet-4-6",
-    messages: [{ role: "user", content: `Language: ${lang}\n\nCode:\n${code}` }],
-    system: "You are a CS tutor. Explain this snippet clearly in 3-5 sentences..."
+    model: "llama-3.1-8b-instant",
+    messages: [{ role: "user", content: `Explain this ${lang} code in 3-5 sentences: ${code}` }],
+    max_tokens: 400
   })
 });
 ```
 
-Claude returns a plain-English explanation covering:
+Groq returns a plain-English explanation covering:
 - What the code does
 - Key algorithms or patterns used
 - Time/space complexity (where relevant)
@@ -111,7 +114,7 @@ Claude returns a plain-English explanation covering:
 npm run build
 ```
 
-Then push to GitHub and import the repo on [vercel.com](https://vercel.com). Set `VITE_ANTHROPIC_API_KEY` in Vercel's environment variables.
+Then push to GitHub and import the repo on [vercel.com](https://vercel.com). Set `VITE_GROQ_API_KEY` in Vercel's environment variables.
 
 > ⚠️ **Security note:** This project calls the Anthropic API directly from the browser (fine for personal/portfolio use). For a production app with multiple users, route API calls through a backend server to protect your key.
 
@@ -119,7 +122,7 @@ Then push to GitHub and import the repo on [vercel.com](https://vercel.com). Set
 
 PRs welcome! Some ideas for extension:
 
-- [ ] Persistent storage with `localStorage` or IndexedDB
+- [x] Persistent storage with `localStorage` or IndexedDB
 - [ ] Export snippets as JSON / Markdown
 - [ ] Syntax highlighting with Prism.js or Shiki
 - [ ] Snippet sharing via URL
@@ -132,4 +135,4 @@ MIT — use freely for personal and commercial projects.
 
 ---
 
-Made with React + Claude API · Built for CSE students 🎓
+Made with React + Groq API · Built for CSE students 🎓
